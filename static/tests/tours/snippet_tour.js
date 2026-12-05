@@ -26,3 +26,14 @@ registerWebsitePreviewTour(
         },
     ]
 );
+
+registerWebsitePreviewTour(
+    "ecourses_project_inner_snippet_tour",
+    { url: "/", edition: true },
+    () => [
+        {
+            content: "Blokas „Projektas“ matomas „Inner content“ sąraše",
+            trigger: '#oe_snippets .oe_snippet[name="Projektas"] .oe_snippet_thumbnail',
+        },
+    ]
+);

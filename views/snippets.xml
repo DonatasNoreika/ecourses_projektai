@@ -16,6 +16,11 @@
             <t t-snippet="ecourses_projektai.s_ecourses_project" string="Projektas" group="content"
                t-thumbnail="/ecourses_projektai/static/src/img/s_ecourses_project.svg"/>
         </xpath>
+        <!-- Taip pat sąraše „Inner content“ (šalia „Embed Code“), kaip ir Odoo „Embed Code“ blokas -->
+        <xpath expr="//snippets[@id='snippet_content']/t[@t-snippet='website.s_embed_code']" position="after">
+            <t t-snippet="ecourses_projektai.s_ecourses_project" string="Projektas"
+               t-thumbnail="/ecourses_projektai/static/src/img/s_ecourses_project.svg"/>
+        </xpath>
     </template>
 
     <template id="s_ecourses_project_options" inherit_id="website.snippet_options" name="Projektų bloko nustatymai">

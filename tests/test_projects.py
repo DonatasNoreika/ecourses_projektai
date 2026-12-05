@@ -202,3 +202,6 @@ class TestEcoursesSnippet(HttpCase):
         arch = self.env['ir.ui.view'].search([('key', '=', view.key)], order='id desc', limit=1).arch
         self.assertIn('data-project-id="%s"' % project.id, arch)
         self.assertNotIn('s_ecourses_project_frame', arch)
+
+    def test_inner_snippet_listed(self):
+        self.start_tour(self.env['website'].get_client_action_url('/'), 'ecourses_project_inner_snippet_tour', login='admin')
