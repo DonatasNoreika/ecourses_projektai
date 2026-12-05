@@ -47,7 +47,7 @@
             </p>
             <p class="ecp-actions">
                 <a t-att-href="buy_url" target="_top" class="btn btn-primary btn-lg ecp-btn">
-                    <t t-if="is_public_user">Prisijungti ir pirkti</t>
+                    <t t-if="login_required_to_buy">Prisijungti ir pirkti</t>
                     <t t-else="">Pirkti</t>
                 </a>
             </p>

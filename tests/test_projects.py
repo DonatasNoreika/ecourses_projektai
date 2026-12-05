@@ -133,6 +133,7 @@ class TestEcoursesProjects(HttpCase):
     # --- HTTP: mokamas --------------------------------------------------
 
     def test_paid_public(self):
+        self.env['website'].get_current_website().account_on_checkout = 'optional'
         res = self.url_open('/p/ket-3d')
         self.assertEqual(res.status_code, 200)
         self.assertIn('Prisijungti ir pirkti', res.text)
@@ -142,6 +143,16 @@ class TestEcoursesProjects(HttpCase):
         self.assertIn('Prisijungti ir pirkti', res.text)
         res = self.url_open('/p/ket-3d/buy')
         self.assertIn('/web/login', res.url)
+
+    def test_paid_public_buy_when_account_mandatory(self):
+        """Kai paskyra privaloma, neprisijungęs gali dėti į krepšelį (paskyra – prieš apmokėjimą)."""
+        self.env['website'].get_current_website().account_on_checkout = 'mandatory'
+        res = self.url_open('/p/ket-3d')
+        self.assertNotIn('Prisijungti ir pirkti', res.text)
+        self.assertIn('Pirkti', res.text)
+        res = self.url_open('/p/ket-3d/buy')
+        self.assertTrue(res.url.endswith('/shop/cart'), res.url)
+        self.assertIn('KET 3D kursas', res.text)
 
     def test_paid_portal_buy_and_access(self):
         self.authenticate('mokinys', 'mokinys123')

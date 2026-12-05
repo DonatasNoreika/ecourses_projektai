@@ -66,9 +66,24 @@ class EcoursesProjects(http.Controller):
             'price': price,
             'currency': currency,
             'is_public_user': request.env.user._is_public(),
+            'login_required_to_buy': self._login_required_to_buy(),
             'buy_url': '/p/%s/buy' % project.slug,
             'login_url': '/web/login?redirect=%s' % quote('/p/%s' % project.slug),
         }
+
+    def _login_required_to_buy(self):
+        """Ar neprisijungusiam reikia prisijungti prieš dedant į krepšelį.
+
+        Kai svetainėje paskyra privaloma (Klientų paskyros = Privaloma), paskyra vis tiek bus
+        sukurta arba prisijungta prieš apmokėjimą (su moduliu ecourses_checkout – viena
+        registracijos forma), todėl prekę galima dėti į krepšelį iškart. Kitaip (galimas
+        pirkimas be paskyros) pirkinys nebūtų susietas su paskyra ir turinys neatsivertų,
+        todėl paliekamas reikalavimas prisijungti.
+        """
+        return (
+            request.env.user._is_public()
+            and request.website.account_on_checkout != 'mandatory'
+        )
 
     def _serve_file(self, project, version, path, private):
         File = request.env['ecourses.project.file'].sudo()
@@ -170,8 +185,8 @@ class EcoursesProjects(http.Controller):
             raise request.not_found()
         if self._has_access(project):
             return request.redirect('/p/%s' % project.slug)
-        if request.env.user._is_public():
-            # Pirkti galima tik prisijungus: taip pirkinys susiejamas su paskyra ir atveria turinį.
+        if self._login_required_to_buy():
+            # Pirkinys turi būti susietas su paskyra, kitaip turinys neatsivers.
             return request.redirect('/web/login?redirect=%s' % quote('/p/%s/buy' % project.slug))
         if not project.is_paid or not project.product_id:
             return request.redirect('/p/%s' % project.slug)

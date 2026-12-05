@@ -11,7 +11,7 @@ Projektas – tai interaktyvus HTML turinys (pvz. KET 3D kursas, Muzikos teorijo
 * Prisijungusių naudotojų progreso saugojimas (API /p/<adresas>/api/state)
 * Perkėlimas iš senojo modulio „mokausi“
 """,
-    'version': '18.0.1.0.0',
+    'version': '18.0.1.0.1',
     'category': 'Website',
     'author': 'ecourses.lt',
     'license': 'LGPL-3',

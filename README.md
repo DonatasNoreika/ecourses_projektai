@@ -49,8 +49,11 @@ projekto kortelėje skirtukas „Versijos“ → „Peržiūrėti“ (atidaro t�
    Tą patį galima padaryti tiesiai iš projekto kortelės lauke „Produktas“ → „Sukurti ir redaguoti“.
 2. Projekto kortelėje pažymėk „Mokamas“ ir pasirink produktą.
 3. Neapmokėjęs lankytojas mato pirkimo kortelę (pavadinimas, aprašymas, kaina, mygtukas „Pirkti“).
-   Pirkti galima tik prisijungus – taip pirkinys susiejamas su paskyra. Mygtukas įdeda produktą į krepšelį,
-   toliau – įprastas Odoo apmokėjimas (Stripe).
+   Mygtukas įdeda produktą į krepšelį, toliau – įprastas Odoo apmokėjimas (Stripe).
+   Kai svetainėje paskyra privaloma (Svetainė → Nustatymai → Klientų paskyros: Privaloma), neprisijungęs
+   lankytojas prekę į krepšelį deda iškart, o paskyrą susikuria prieš apmokėjimą (su moduliu
+   `ecourses_checkout` – viena trumpa forma). Jei leidžiamas pirkimas be paskyros, mygtukas vadinasi
+   „Prisijungti ir pirkti“ ir pirmiausia prašo prisijungti, kad pirkinys būtų susietas su paskyra.
 4. Kai užsakymas patvirtinamas (Stripe tai padaro automatiškai po sėkmingo mokėjimo), turinys atsiveria.
 5. Skirtukas „Prieiga be pirkimo“ – kontaktai, kurie mato mokamą projektą nemokamai (šeima, testuotojai).
 
