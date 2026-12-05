@@ -54,10 +54,15 @@ class EcoursesProjects(http.Controller):
             _logger.debug('Nepavyko gauti kainos iš eCommerce', exc_info=True)
         return price, currency
 
+    def _main_object(self, project):
+        # Su main_object svetainės viršutinėje juostoje atsiranda jungiklis „Published“.
+        return project.with_context(can_publish_unsudo_main_object=True)
+
     def _purchase_values(self, project):
         price, currency = self._price_info(project) if project.product_id else (0.0, None)
         return {
             'project': project,
+            'main_object': self._main_object(project),
             'price': price,
             'currency': currency,
             'is_public_user': request.env.user._is_public(),
@@ -95,11 +100,13 @@ class EcoursesProjects(http.Controller):
         if not self._has_access(project):
             return request.render('ecourses_projektai.purchase_page', self._purchase_values(project))
         if not project.current_version_id:
-            return request.render('ecourses_projektai.empty_page', {'project': project})
+            return request.render('ecourses_projektai.empty_page', {
+                'project': project, 'main_object': self._main_object(project)})
         if not project.show_website_layout:
             return request.redirect(self._app_url(project))
         return request.render('ecourses_projektai.project_page', {
             'project': project,
+            'main_object': self._main_object(project),
             'app_url': self._app_url(project),
         })
 
@@ -111,7 +118,10 @@ class EcoursesProjects(http.Controller):
         """Įterpimas į kitus puslapius (bloką „Projektas“): turinys arba pirkimo kortelė."""
         project = self._get_project(slug=slug, project_id=project_id)
         if not project:
-            raise request.not_found()
+            # Nepaskelbtas projektas: tuščias puslapis, blokas lankytojui pasislepia.
+            return request.make_response(
+                '<!DOCTYPE html><html><body data-ecourses-hidden="1"></body></html>',
+                headers=[('Content-Type', 'text/html; charset=utf-8'), ('Cache-Control', 'no-cache')])
         if self._has_access(project) and project.current_version_id:
             return request.redirect(self._app_url(project))
         values = self._purchase_values(project)

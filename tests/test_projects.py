@@ -26,7 +26,7 @@ class TestEcoursesProjects(HttpCase):
         super().setUpClass()
         cls.Project = cls.env['ecourses.project']
         cls.Version = cls.env['ecourses.project.version']
-        cls.free = cls.Project.create({'name': 'Muzikos kursas', 'slug': 'muzika'})
+        cls.free = cls.Project.create({'name': 'Muzikos kursas', 'slug': 'muzika', 'is_published': True})
         cls.v1 = cls.Version.create({
             'project_id': cls.free.id, 'name': 'v1', 'upload_filename': 'muzika.zip',
             'upload_file': make_zip({
@@ -42,7 +42,7 @@ class TestEcoursesProjects(HttpCase):
         })
         cls.paid = cls.Project.create({
             'name': 'KET 3D', 'slug': 'ket-3d', 'is_paid': True, 'product_id': cls.product.id,
-            'description': 'Sankryžos 3D',
+            'description': 'Sankryžos 3D', 'is_published': True,
         })
         cls.Version.create({
             'project_id': cls.paid.id, 'upload_filename': 'ket-sankryzos.html',
@@ -111,9 +111,24 @@ class TestEcoursesProjects(HttpCase):
         self.assertTrue(res.url.endswith('/p/muzika/app/index.html'))
 
     def test_unpublished_hidden(self):
-        self.free.is_published = False
-        self.assertEqual(self.url_open('/p/muzika').status_code, 404)
-        self.assertEqual(self.url_open('/p/muzika/app/index.html').status_code, 404)
+        draft = self.Project.create({'name': 'Juodraštis', 'slug': 'juodrastis'})
+        self.assertFalse(draft.is_published, 'Naujas projektas numatytai nepaskelbtas')
+        self.Version.create({'project_id': draft.id, 'upload_filename': 'index.html',
+                             'upload_file': base64.b64encode(HTML % b'Draft')})
+        self.assertEqual(self.url_open('/p/juodrastis').status_code, 404)
+        self.assertEqual(self.url_open('/p/juodrastis/app/index.html').status_code, 404)
+        res = self.url_open('/ecourses/project/%s/embed' % draft.id)
+        self.assertIn(b'data-ecourses-hidden', res.content)
+        # Administratorius mato ir gali paskelbti per svetainės jungiklį
+        self.authenticate('admin', 'admin')
+        res = self.url_open('/p/juodrastis')
+        self.assertEqual(res.status_code, 200)
+        self.assertIn(b'/p/juodrastis/app/index.html', res.content)
+        self.assertIn(b'data-main-object="ecourses.project(', res.content)
+        self.assertIn(b'data-can-publish="True"', res.content)
+        self.assertTrue(draft.website_publish_button())
+        self.authenticate(None, None)
+        self.assertEqual(self.url_open('/p/juodrastis').status_code, 200)
 
     # --- HTTP: mokamas --------------------------------------------------
 
@@ -175,7 +190,7 @@ class TestEcoursesProjects(HttpCase):
 class TestEcoursesSnippet(HttpCase):
 
     def test_snippet_tour(self):
-        project = self.env['ecourses.project'].create({'name': 'Muzikos kursas', 'slug': 'muzika'})
+        project = self.env['ecourses.project'].create({'name': 'Muzikos kursas', 'slug': 'muzika', 'is_published': True})
         self.env['ecourses.project.version'].create({
             'project_id': project.id, 'upload_filename': 'index.html',
             'upload_file': base64.b64encode(HTML % b'Muzika'),

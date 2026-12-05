@@ -30,6 +30,7 @@
                 </header>
                 <sheet>
                     <div class="oe_button_box" name="button_box">
+                        <field name="is_published" widget="website_redirect_button" invisible="not id"/>
                         <button name="action_view_versions" type="object" class="oe_stat_button" icon="fa-files-o" invisible="not id">
                             <field name="version_count" widget="statinfo" string="Versijos"/>
                         </button>
@@ -113,6 +114,7 @@
                 <filter name="paid" string="Mokami" domain="[('is_paid', '=', True)]"/>
                 <filter name="free" string="Nemokami" domain="[('is_paid', '=', False)]"/>
                 <separator/>
+                <filter name="published" string="Paskelbti" domain="[('is_published', '=', True)]"/>
                 <filter name="unpublished" string="Nepaskelbti" domain="[('is_published', '=', False)]"/>
                 <filter name="archived" string="Archyvuoti" domain="[('active', '=', False)]"/>
             </search>
@@ -125,6 +127,7 @@
         <field name="view_mode">list,form</field>
         <field name="help" type="html">
             <p class="o_view_nocontent_smiling_face">Sukurkite pirmą projektą</p>
+            <p>Naujas projektas nepaskelbtas: jį matote tik jūs. Paskelbkite, kai būsite pasiruošę.</p>
             <p>Projektas – tai interaktyvus HTML turinys (pvz. KET 3D kursas), įkeliamas ZIP failu.
                 Jis bus rodomas adresu /p/trumpas-adresas ir gali būti įdėtas į bet kurį svetainės puslapį.</p>
         </field>

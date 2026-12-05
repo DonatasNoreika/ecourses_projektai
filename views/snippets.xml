@@ -25,8 +25,7 @@
                              data-model="ecourses.project"
                              data-set-project=""
                              data-name="project_picker_opt"
-                             data-no-preview="true"
-                             data-domain='[["is_published", "=", true]]'/>
+                             data-no-preview="true"/>
                 <we-select string="Aukštis" data-attribute-name="height" data-no-preview="true">
                     <we-button data-select-data-attribute="50vh">Pusė ekrano</we-button>
                     <we-button data-select-data-attribute="80vh">80 % ekrano</we-button>

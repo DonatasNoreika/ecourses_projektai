@@ -10,6 +10,7 @@ MANAGER_GROUP = 'website.group_website_designer'
 
 class EcoursesProject(models.Model):
     _name = 'ecourses.project'
+    _inherit = ['website.published.mixin']
     _description = 'Projektas'
     _order = 'sequence, name, id'
 
@@ -21,15 +22,15 @@ class EcoursesProject(models.Model):
     sequence = fields.Integer(default=10)
     active = fields.Boolean(default=True)
     is_published = fields.Boolean(
-        'Paskelbtas', default=True,
-        help='Nepaskelbtą projektą mato tik svetainės administratoriai.')
+        'Paskelbtas', default=False, copy=False, index=True,
+        help='Nepaskelbtą projektą mato tik svetainės administratoriai. Paskelbti galima čia '
+             'arba svetainėje, viršutinėje juostoje esančiu jungikliu „Unpublished / Published“.')
     description = fields.Text(
         'Trumpas aprašymas', help='Rodomas pirkimo puslapyje tiems, kurie projekto dar neįsigijo.')
     show_website_layout = fields.Boolean(
         'Rodyti su svetainės meniu', default=True,
         help='Įjungta: adresu /p/... projektas rodomas svetainės rėmelyje (su viršutiniu meniu). '
              'Išjungta: projektas atidaromas per visą langą.')
-    website_url = fields.Char('Adresas svetainėje', compute='_compute_website_url')
 
     version_ids = fields.One2many('ecourses.project.version', 'project_id', 'Versijos')
     version_count = fields.Integer('Versijų', compute='_compute_counts')
@@ -186,7 +187,8 @@ class EcoursesProject(models.Model):
 
         project = self.with_context(active_test=False).search([('slug', '=', 'mokausi')], limit=1)
         if not project:
-            project = self.create({'name': 'Mokausi kartu', 'slug': 'mokausi'})
+            # Senasis /mokausi buvo viešas, todėl perkeltas projektas iškart paskelbiamas.
+            project = self.create({'name': 'Mokausi kartu', 'slug': 'mokausi', 'is_published': True})
 
         Version = self.env['ecourses.project.version']
         old_versions = self.env['mokausi.version'].search([], order='create_date asc, id asc')

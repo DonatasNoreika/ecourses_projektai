@@ -1,6 +1,6 @@
 # Projektai (ecourses.lt) – Odoo 18 modulis
 
-Interaktyvūs projektai įkeliami ZIP arba HTML failu,
+Interaktyvūs projektai (pvz. KET 3D kursas, Muzikos teorijos kursas) įkeliami ZIP arba HTML failu,
 rodomi atskiru adresu `/p/<trumpas-adresas>` arba bloku bet kuriame svetainės puslapyje.
 Projektą galima padaryti mokamą: jis susiejamas su produktu ir apmokamas per įprastą Odoo krepšelį
 bei mokėjimo tiekėją (Stripe dabar, Paysera ar kitas vėliau – modulio keisti nereikės).
@@ -24,6 +24,14 @@ Projektai → Naujas → pavadinimas, trumpas adresas (pvz. `ket-3d`) → Išsau
 - Santykinės nuorodos (`assets/teorija.css`, `skyriai/01-garsai.html`) veikia kaip kompiuteryje.
 - Išorinės bibliotekos iš CDN (pvz. three.js) veikia.
 
+## Paskelbimas
+Naujas projektas **nepaskelbtas**: jį matote tik jūs (svetainės administratoriai), lankytojams `/p/...` rodo 404,
+o blokas „Projektas“ jiems pasislepia. Paskelbti (ar vėl paslėpti) galima dviem būdais:
+- svetainėje atidarius `/p/ket-3d` – viršutinėje juostoje jungiklis **Unpublished / Published** (kaip produktams ar tinklaraščio įrašams);
+- projekto kortelėje – laukas „Paskelbtas“ arba mygtukas „Go to Website“ viršuje.
+
+Iš „mokausi“ perkeltas projektas paskelbiamas iškart, nes senas `/mokausi` buvo viešas.
+
 ## Versijos
 Kiekvienas įkėlimas – nauja versija, ji iškart rodoma svetainėje. Senos lieka:
 projekto kortelėje skirtukas „Versijos“ → „Peržiūrėti“ (atidaro tą versiją tik administratoriui) arba
@@ -33,7 +41,7 @@ projekto kortelėje skirtukas „Versijos“ → „Peržiūrėti“ (atidaro t�
 1. **Atskiru adresu** – `/p/ket-3d`. Į meniu: Svetainė → Redaguoti meniu → nauja nuoroda.
    Jei projekto kortelėje išjungsi „Rodyti su svetainės meniu“, projektas atsidarys per visą langą.
 2. **Bloku** – svetainės redaktoriuje (Redaguoti) → Blokai → „Content“ → **„Projektas“**.
-   Nutempk į puslapį, dešinėje pasirink projektą ir aukštį, išsaugok.
+   Nutempk į puslapį, dešinėje pasirink projektą ir aukštį, išsaugok. Galima pasirinkti ir dar nepaskelbtą projektą: lankytojai bloką pamatys tik jį paskelbus.
 3. **Embed Code** bloku: `<iframe src="/p/ket-3d/embed" style="width:100%;height:80vh;border:0" allowfullscreen></iframe>`
 
 ## Mokami projektai

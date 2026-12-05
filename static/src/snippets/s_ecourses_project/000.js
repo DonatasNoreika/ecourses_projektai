@@ -19,6 +19,16 @@ publicWidget.registry.EcoursesProject = publicWidget.Widget.extend({
             iframe.setAttribute("allow", "fullscreen; autoplay; clipboard-write");
             iframe.setAttribute("allowfullscreen", "allowfullscreen");
             iframe.setAttribute("loading", "lazy");
+            iframe.addEventListener("load", () => {
+                // Nepaskelbtas projektas: lankytojui bloko nerodome.
+                let hidden = false;
+                try {
+                    hidden = !!iframe.contentDocument?.body?.dataset.ecoursesHidden;
+                } catch {
+                    hidden = false;
+                }
+                this.el.classList.toggle("d-none", hidden);
+            });
             const body = this.el.querySelector(".s_ecourses_project_body") || this.el;
             body.appendChild(iframe);
             this.iframeEl = iframe;
@@ -27,6 +37,7 @@ publicWidget.registry.EcoursesProject = publicWidget.Widget.extend({
     },
 
     destroy() {
+        this.el.classList.remove("d-none");
         this.iframeEl?.remove();
         this.iframeEl = null;
         this._super(...arguments);
