@@ -1,0 +1,251 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <!-- ============ Projektai ============ -->
+    <record id="ecourses_project_view_list" model="ir.ui.view">
+        <field name="name">ecourses.project.list</field>
+        <field name="model">ecourses.project</field>
+        <field name="arch" type="xml">
+            <list decoration-muted="not is_published">
+                <field name="sequence" widget="handle"/>
+                <field name="name"/>
+                <field name="website_url" widget="url"/>
+                <field name="current_version_id"/>
+                <field name="is_paid"/>
+                <field name="product_id" optional="show"/>
+                <field name="is_published"/>
+                <field name="version_count" optional="hide"/>
+                <field name="progress_count" optional="hide"/>
+            </list>
+        </field>
+    </record>
+
+    <record id="ecourses_project_view_form" model="ir.ui.view">
+        <field name="name">ecourses.project.form</field>
+        <field name="model">ecourses.project</field>
+        <field name="arch" type="xml">
+            <form>
+                <header>
+                    <button name="action_new_version" type="object" string="Įkelti naują versiją" class="btn-primary" invisible="not id"/>
+                    <button name="action_open_website" type="object" string="Atidaryti svetainėje" class="btn-secondary" invisible="not id"/>
+                </header>
+                <sheet>
+                    <div class="oe_button_box" name="button_box">
+                        <button name="action_view_versions" type="object" class="oe_stat_button" icon="fa-files-o" invisible="not id">
+                            <field name="version_count" widget="statinfo" string="Versijos"/>
+                        </button>
+                        <button name="action_view_progress" type="object" class="oe_stat_button" icon="fa-line-chart" invisible="not id">
+                            <field name="progress_count" widget="statinfo" string="Besimokantys"/>
+                        </button>
+                    </div>
+                    <widget name="web_ribbon" title="Archyvuotas" bg_color="text-bg-danger" invisible="active"/>
+                    <widget name="web_ribbon" title="Mokamas" bg_color="text-bg-warning" invisible="not is_paid or not active"/>
+                    <field name="active" invisible="1"/>
+                    <div class="oe_title">
+                        <label for="name"/>
+                        <h1><field name="name" placeholder="pvz. KET 3D kursas"/></h1>
+                    </div>
+                    <group>
+                        <group string="Svetainėje">
+                            <label for="slug"/>
+                            <div class="o_row">
+                                <span class="text-muted">/p/</span>
+                                <field name="slug" placeholder="ket-3d"/>
+                            </div>
+                            <field name="website_url" widget="url" invisible="not id"/>
+                            <field name="is_published"/>
+                            <field name="show_website_layout"/>
+                            <field name="current_version_id" invisible="not id"/>
+                        </group>
+                        <group string="Mokėjimas">
+                            <field name="is_paid"/>
+                            <field name="product_id" invisible="not is_paid" required="is_paid"
+                                   context="{'default_type': 'service', 'default_sale_ok': True, 'default_is_published': True, 'default_name': name}"/>
+                            <field name="price_display" invisible="not is_paid or not product_id"/>
+                        </group>
+                    </group>
+                    <field name="description" placeholder="Trumpas aprašymas, rodomas pirkimo puslapyje"/>
+                    <notebook>
+                        <page string="Versijos" name="versions">
+                            <field name="version_ids" readonly="1">
+                                <list decoration-success="is_current">
+                                    <field name="name"/>
+                                    <field name="upload_filename"/>
+                                    <field name="file_count"/>
+                                    <field name="total_size"/>
+                                    <field name="create_date" string="Įkelta"/>
+                                    <field name="is_current"/>
+                                    <button name="action_preview" type="object" string="Peržiūrėti" icon="fa-eye"/>
+                                    <button name="action_make_current" type="object" string="Rodyti svetainėje" icon="fa-check" invisible="is_current"/>
+                                </list>
+                            </field>
+                        </page>
+                        <page string="Prieiga be pirkimo" name="access" invisible="not is_paid">
+                            <p class="text-muted">Šie kontaktai mato mokamą projektą neperkant (jie turi turėti svetainės paskyrą).</p>
+                            <field name="access_partner_ids" widget="many2many_tags"/>
+                        </page>
+                        <page string="Kaip įdėti į svetainę" name="howto">
+                            <div class="o_form_label mb-2">1. Atskiru adresu</div>
+                            <p>Projektas jau veikia adresu <field name="website_url" widget="url" class="d-inline" readonly="1"/>.
+                                Į meniu jį pridėsite: Svetainė → Redaguoti meniu → nauja nuoroda su šiuo adresu.</p>
+                            <div class="o_form_label mb-2">2. Bloku bet kuriame puslapyje</div>
+                            <p>Svetainės redaktoriuje (Redaguoti) blokų skiltyje „Content“ rasite bloką <b>„Projektas“</b>.
+                                Nutempkite jį į puslapį, o dešinėje nustatymuose pasirinkite projektą ir aukštį.</p>
+                            <div class="o_form_label mb-2">3. Bet kur kitur (Embed Code)</div>
+                            <p>Įklijuokite: <code>&lt;iframe src="/p/<field name="slug" class="d-inline" readonly="1"/>/embed" style="width:100%;height:80vh;border:0" allowfullscreen&gt;&lt;/iframe&gt;</code></p>
+                            <div class="o_form_label mb-2">Progreso saugojimas</div>
+                            <p>Projekto HTML gali saugoti prisijungusio mokinio progresą Odoo, siųsdamas JSON-RPC užklausą
+                                <code>POST /p/<field name="slug" class="d-inline" readonly="1"/>/api/state</code>
+                                su <code>{"params": {"state": {...}}}</code> (be <code>state</code> – gauna išsaugotą).</p>
+                        </page>
+                    </notebook>
+                </sheet>
+            </form>
+        </field>
+    </record>
+
+    <record id="ecourses_project_view_search" model="ir.ui.view">
+        <field name="name">ecourses.project.search</field>
+        <field name="model">ecourses.project</field>
+        <field name="arch" type="xml">
+            <search>
+                <field name="name"/>
+                <field name="slug"/>
+                <filter name="paid" string="Mokami" domain="[('is_paid', '=', True)]"/>
+                <filter name="free" string="Nemokami" domain="[('is_paid', '=', False)]"/>
+                <separator/>
+                <filter name="unpublished" string="Nepaskelbti" domain="[('is_published', '=', False)]"/>
+                <filter name="archived" string="Archyvuoti" domain="[('active', '=', False)]"/>
+            </search>
+        </field>
+    </record>
+
+    <record id="action_ecourses_project" model="ir.actions.act_window">
+        <field name="name">Projektai</field>
+        <field name="res_model">ecourses.project</field>
+        <field name="view_mode">list,form</field>
+        <field name="help" type="html">
+            <p class="o_view_nocontent_smiling_face">Sukurkite pirmą projektą</p>
+            <p>Projektas – tai interaktyvus HTML turinys (pvz. KET 3D kursas), įkeliamas ZIP failu.
+                Jis bus rodomas adresu /p/trumpas-adresas ir gali būti įdėtas į bet kurį svetainės puslapį.</p>
+        </field>
+    </record>
+
+    <!-- ============ Versijos ============ -->
+    <record id="ecourses_version_view_list" model="ir.ui.view">
+        <field name="name">ecourses.project.version.list</field>
+        <field name="model">ecourses.project.version</field>
+        <field name="arch" type="xml">
+            <list decoration-success="is_current">
+                <field name="project_id"/>
+                <field name="name"/>
+                <field name="upload_filename"/>
+                <field name="file_count"/>
+                <field name="total_size"/>
+                <field name="create_date" string="Įkelta"/>
+                <field name="create_uid" string="Įkėlė" widget="many2one_avatar_user" optional="hide"/>
+                <field name="is_current"/>
+                <button name="action_preview" type="object" string="Peržiūrėti" icon="fa-eye"/>
+                <button name="action_make_current" type="object" string="Rodyti svetainėje" icon="fa-check" invisible="is_current"/>
+            </list>
+        </field>
+    </record>
+
+    <record id="ecourses_version_view_form" model="ir.ui.view">
+        <field name="name">ecourses.project.version.form</field>
+        <field name="model">ecourses.project.version</field>
+        <field name="arch" type="xml">
+            <form>
+                <header>
+                    <button name="action_make_current" type="object" string="Rodyti šią versiją svetainėje" class="btn-primary" invisible="is_current or not id"/>
+                    <button name="action_preview" type="object" string="Peržiūrėti" class="btn-secondary" invisible="not id"/>
+                </header>
+                <sheet>
+                    <widget name="web_ribbon" title="Rodoma" bg_color="text-bg-success" invisible="not is_current"/>
+                    <div class="oe_title">
+                        <label for="name"/>
+                        <h1><field name="name" placeholder="pvz. Pridėtos 3 naujos sankryžos"/></h1>
+                    </div>
+                    <group>
+                        <group>
+                            <field name="project_id"/>
+                            <field name="upload_file" filename="upload_filename"/>
+                            <field name="upload_filename" invisible="1"/>
+                            <field name="entry_path" invisible="not id"/>
+                        </group>
+                        <group>
+                            <field name="is_current" invisible="not id"/>
+                            <field name="file_count" invisible="not id"/>
+                            <field name="total_size" invisible="not id"/>
+                            <field name="create_date" string="Įkelta" invisible="not id"/>
+                            <field name="create_uid" string="Įkėlė" invisible="not id"/>
+                        </group>
+                    </group>
+                    <field name="notes" placeholder="Kas pasikeitė šioje versijoje?"/>
+                    <notebook invisible="not id">
+                        <page string="Failai" name="files">
+                            <field name="file_ids" readonly="1">
+                                <list>
+                                    <field name="path"/>
+                                    <field name="mimetype"/>
+                                    <field name="size"/>
+                                </list>
+                            </field>
+                        </page>
+                    </notebook>
+                </sheet>
+            </form>
+        </field>
+    </record>
+
+    <record id="action_ecourses_version" model="ir.actions.act_window">
+        <field name="name">Versijos</field>
+        <field name="res_model">ecourses.project.version</field>
+        <field name="view_mode">list,form</field>
+        <field name="help" type="html">
+            <p class="o_view_nocontent_smiling_face">Įkelkite projekto ZIP failą</p>
+            <p>Naujai įkelta versija iškart rodoma svetainėje. Senesnes galima grąžinti mygtuku „Rodyti svetainėje“.</p>
+        </field>
+    </record>
+
+    <!-- ============ Progresas ============ -->
+    <record id="ecourses_progress_view_list" model="ir.ui.view">
+        <field name="name">ecourses.project.progress.list</field>
+        <field name="model">ecourses.project.progress</field>
+        <field name="arch" type="xml">
+            <list create="0">
+                <field name="project_id"/>
+                <field name="user_id"/>
+                <field name="points"/>
+                <field name="write_date" string="Paskutinį kartą"/>
+            </list>
+        </field>
+    </record>
+
+    <record id="ecourses_progress_view_form" model="ir.ui.view">
+        <field name="name">ecourses.project.progress.form</field>
+        <field name="model">ecourses.project.progress</field>
+        <field name="arch" type="xml">
+            <form create="0">
+                <sheet>
+                    <group>
+                        <field name="project_id" readonly="1"/>
+                        <field name="user_id" readonly="1"/>
+                        <field name="points"/>
+                        <field name="write_date" string="Paskutinį kartą"/>
+                    </group>
+                    <field name="data"/>
+                </sheet>
+            </form>
+        </field>
+    </record>
+
+    <record id="action_ecourses_progress" model="ir.actions.act_window">
+        <field name="name">Progresas</field>
+        <field name="res_model">ecourses.project.progress</field>
+        <field name="view_mode">list,form</field>
+        <field name="help" type="html">
+            <p class="o_view_nocontent_smiling_face">Progreso dar nėra</p>
+            <p>Įrašas atsiras, kai prisijungęs naudotojas pradės mokytis projekte, kuris saugo progresą.</p>
+        </field>
+    </record>
+</odoo>

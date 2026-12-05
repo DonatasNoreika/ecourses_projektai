@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <menuitem id="menu_ecourses_root" name="Projektai" web_icon="ecourses_projektai,static/description/icon.png"
+              sequence="85" groups="website.group_website_designer"/>
+    <menuitem id="menu_ecourses_project" name="Projektai" parent="menu_ecourses_root" action="action_ecourses_project" sequence="10"/>
+    <menuitem id="menu_ecourses_version" name="Versijos" parent="menu_ecourses_root" action="action_ecourses_version" sequence="20"/>
+    <menuitem id="menu_ecourses_progress" name="Progresas" parent="menu_ecourses_root" action="action_ecourses_progress" sequence="30"/>
+    <menuitem id="menu_ecourses_import_mokausi" name="Perkelti iš „Mokausi“" parent="menu_ecourses_root"
+              action="action_import_mokausi" sequence="90" groups="base.group_system"/>
+</odoo>

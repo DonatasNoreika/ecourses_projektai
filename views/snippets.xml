@@ -1,0 +1,39 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <!-- Blokas „Projektas“: projektas įdedamas į bet kurį svetainės puslapį -->
+    <template id="s_ecourses_project" name="Projektas">
+        <section class="s_ecourses_project pt16 pb16" data-project-id="" data-height="80vh">
+            <div class="container s_ecourses_project_body o_not_editable">
+                <div class="s_ecourses_project_placeholder css_non_editable_mode_hidden alert alert-info text-center mb-0">
+                    <i class="fa fa-cube me-2"/><span class="s_ecourses_project_label">Projektas: pasirinkite projektą bloko nustatymuose dešinėje.</span>
+                </div>
+            </div>
+        </section>
+    </template>
+
+    <template id="snippets" inherit_id="website.snippets" name="Projektų blokas">
+        <xpath expr="//snippets[@id='snippet_structure']/t[@t-snippet='website.s_embed_code']" position="before">
+            <t t-snippet="ecourses_projektai.s_ecourses_project" string="Projektas" group="content"
+               t-thumbnail="/ecourses_projektai/static/src/img/s_ecourses_project.svg"/>
+        </xpath>
+    </template>
+
+    <template id="s_ecourses_project_options" inherit_id="website.snippet_options" name="Projektų bloko nustatymai">
+        <xpath expr="." position="inside">
+            <div data-js="EcoursesProject" data-selector=".s_ecourses_project">
+                <we-many2one string="Projektas"
+                             data-model="ecourses.project"
+                             data-set-project=""
+                             data-name="project_picker_opt"
+                             data-no-preview="true"
+                             data-domain='[["is_published", "=", true]]'/>
+                <we-select string="Aukštis" data-attribute-name="height" data-no-preview="true">
+                    <we-button data-select-data-attribute="50vh">Pusė ekrano</we-button>
+                    <we-button data-select-data-attribute="80vh">80 % ekrano</we-button>
+                    <we-button data-select-data-attribute="100vh">Visas ekranas</we-button>
+                    <we-button data-select-data-attribute="600px">600 px</we-button>
+                </we-select>
+            </div>
+        </xpath>
+    </template>
+</odoo>

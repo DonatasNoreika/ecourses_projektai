@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="action_import_mokausi" model="ir.actions.server">
+        <field name="name">Perkelti iš „Mokausi“</field>
+        <field name="model_id" ref="model_ecourses_project"/>
+        <field name="state">code</field>
+        <field name="code">action = model.action_import_mokausi()</field>
+    </record>
+</odoo>

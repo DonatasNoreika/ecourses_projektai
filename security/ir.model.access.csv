@@ -1,0 +1,6 @@
+id,name,model_id:id,group_id:id,perm_read,perm_write,perm_create,perm_unlink
+access_ecourses_project_manager,ecourses.project manager,model_ecourses_project,website.group_website_designer,1,1,1,1
+access_ecourses_project_editor,ecourses.project editor,model_ecourses_project,website.group_website_restricted_editor,1,0,0,0
+access_ecourses_project_version_manager,ecourses.project.version manager,model_ecourses_project_version,website.group_website_designer,1,1,1,1
+access_ecourses_project_file_manager,ecourses.project.file manager,model_ecourses_project_file,website.group_website_designer,1,1,1,1
+access_ecourses_project_progress_manager,ecourses.project.progress manager,model_ecourses_project_progress,website.group_website_designer,1,1,1,1
