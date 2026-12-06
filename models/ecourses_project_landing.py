@@ -56,6 +56,10 @@ class EcoursesProject(models.Model):
         help='Kelių failų projektams (pvz. Muzikos teorijos kursas): po vieną kelią eilutėje, '
              'galima su *, pvz.\nindex.html\nskyriai/01-*.html\nKiti HTML failai demo lankytojui '
              'rodo užrakto puslapį. CSS, JS ir paveikslėliai neužrakinami. Tuščia – atviri visi failai.')
+    demo_app_supported = fields.Boolean(
+        'Programa palaiko demo skyrius', compute='_compute_demo_app_supported',
+        help='Ar rodomos versijos programa naudoja window.ecourses (isOpen / lock). Jei ne, '
+             '„Demo: atviri skyriai“ nieko neužrakina.')
     demo_note = fields.Char(
         'Demo juostos tekstas', default='Demo versija',
         help='Rodoma viršutinėje juostoje, kai lankytojas naudoja demo versiją.')
@@ -91,6 +95,14 @@ class EcoursesProject(models.Model):
     _sql_constraints = [
         ('landing_url_unique', 'unique(landing_url)', 'Toks gražus adresas jau naudojamas kitame projekte.'),
     ]
+
+    @api.depends('current_version_id')
+    def _compute_demo_app_supported(self):
+        for project in self:
+            entry = project.current_version_id.sudo()._get_file(project.current_version_id.entry_path) \
+                if project.current_version_id.entry_path else False
+            raw = entry._raw() if entry else b''
+            project.demo_app_supported = b'ecourses.lock' in raw or b'ecourses.isOpen' in raw or b'E.lock(' in raw
 
     @api.depends('slug', 'landing_url')
     def _compute_website_url(self):

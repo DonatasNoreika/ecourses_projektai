@@ -295,6 +295,15 @@ class TestEcoursesDemoLanding(HttpCase):
         self.assertTrue(res.headers['ETag'].endswith('-demo"'))
         self.assertEqual(self.url_open('/ecourses_projektai/static/src/sdk/ecourses_sdk.js').status_code, 200)
 
+    def test_demo_app_support_detected(self):
+        self.assertFalse(self.ket.demo_app_supported)
+        self.env['ecourses.project.version'].create({
+            'project_id': self.ket.id, 'upload_filename': 'ket.html',
+            'upload_file': base64.b64encode(HTML % b'<script>window.ecourses&&ecourses.lock(b,2)</script>'),
+        })
+        self.ket.invalidate_recordset(['demo_app_supported'])
+        self.assertTrue(self.ket.demo_app_supported)
+
     def test_demo_multi_file_paths(self):
         self.assertIn(b'Garsai', self.url_open('/p/muzika/app/skyriai/01-garsai.html').content)
         res = self.url_open('/p/muzika/app/skyriai/05-minorine.html')

@@ -127,6 +127,12 @@
                                            placeholder="index.html&#10;skyriai/01-*.html"/>
                                 </group>
                             </group>
+                            <div class="alert alert-warning" role="alert"
+                                 invisible="not demo_enabled or not demo_sections or demo_open_paths or demo_app_supported">
+                                <b>Dėmesio: demo versijoje dabar atviri visi skyriai.</b> Rodoma programos versija neturi demo bloko
+                                (<code>ecourses.lock</code> / <code>ecourses.isOpen</code>), todėl „Demo: atviri skyriai“ nieko neužrakina.
+                                Įkelkite naują programos versiją su demo bloku.
+                            </div>
                             <div class="text-muted" invisible="not demo_enabled">
                                 <p class="mb-1"><b>Vieno failo programos</b> (KET 3D, žaidimai): įrašykite atvirų skyrių numerius.
                                     Demo lankytojui programa gauna <code>window.ecourses</code>: <code>ecourses.isOpen(n)</code> pasako,
