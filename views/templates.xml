@@ -13,8 +13,22 @@
                 footer#bottom .o_footer_copyright .row > * { width: auto; flex: 0 1 auto; padding-top: 0 !important; padding-bottom: 0 !important; text-align: left !important; }
                 footer#bottom .o_footer_copyright p, footer#bottom .o_footer_copyright .js_language_selector { margin: 0 !important; }
                 #wrap.ecourses-project-wrap { padding: 0 !important; }
+                .ecp-demobar { display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 6px 16px;
+                               padding: 7px 12px; background: #fff8e1; border-bottom: 1px solid #f0d98c; font-size: 15px; }
+                .ecp-demobar .btn { padding: 4px 14px; }
+                .ecp-bought { padding: 7px 12px; background: #e7f6ec; border-bottom: 1px solid #b7e2c4; text-align: center; font-size: 15px; }
             </style>
             <div id="wrap" class="ecourses-project-wrap">
+                <div t-if="demo" class="ecp-demobar">
+                    <span><b t-out="project.demo_note or 'Demo versija'"/> · dalis turinio užrakinta</span>
+                    <a t-att-href="buy_url" class="btn btn-primary btn-sm">
+                        <i class="fa fa-unlock me-1"/>Atrakinti pilną versiją<t t-if="price_text"> – <t t-out="price_text"/></t>
+                    </a>
+                    <a t-att-href="project.landing_url or '/p/%s' % project.slug" class="small">Apie kursą</a>
+                </div>
+                <div t-if="purchased" class="ecp-bought">
+                    <i class="fa fa-check-circle text-success me-1"/>Ačiū už pirkimą! Pilna versija atrakinta.
+                </div>
                 <iframe id="ecourses_project_frame" t-att-src="app_url" t-att-title="project.name"
                         allow="fullscreen; autoplay; clipboard-write" allowfullscreen="allowfullscreen"
                         style="display:block;width:100%;height:calc(100vh - 110px);min-height:480px;border:0"/>
@@ -25,8 +39,10 @@
                         var f = document.getElementById('ecourses_project_frame');
                         if (!f) { return; }
                         var h = document.querySelector('header#top');
+                        var bars = document.querySelectorAll('.ecp-demobar, .ecp-bought');
                         var c = document.querySelector('footer#bottom .o_footer_copyright');
                         var used = (h ? h.getBoundingClientRect().height : 0) + (c ? c.getBoundingClientRect().height : 0);
+                        bars.forEach(function (b) { used += b.getBoundingClientRect().height; });
                         f.style.height = Math.max(480, window.innerHeight - used) + 'px';
                     }
                     window.addEventListener('load', fitFrame);
@@ -118,6 +134,145 @@
                         <p class="ecp-note">Projektas dar neturi įkeltos versijos.</p>
                     </t>
                     <t t-else="" t-call="ecourses_projektai.purchase_card_body"/>
+                </div>
+            </body>
+        </html>
+    </template>
+
+    <!-- Aprašymo (pardavimo) puslapis: bendras visiems projektams -->
+    <template id="landing_page" name="Projekto aprašymas">
+        <t t-call="website.layout">
+            <t t-set="additional_title" t-value="project.landing_headline or project.name"/>
+            <t t-set="meta_description" t-value="project.landing_promise or project.description"/>
+            <t t-set="media" t-value="project.landing_media_ids"/>
+            <div id="wrap" class="ecp-landing">
+                <section class="ecp-hero py-5">
+                    <div class="container">
+                        <div class="row align-items-center g-5">
+                            <div t-attf-class="col-lg-#{'6' if media else '8 mx-auto text-center'}">
+                                <h1 class="display-5 fw-bold mb-3" t-out="project.landing_headline or project.name"/>
+                                <p class="lead mb-4" t-if="project.landing_promise or project.description"
+                                   t-out="project.landing_promise or project.description" style="white-space: pre-line"/>
+                                <t t-call="ecourses_projektai.landing_buttons"/>
+                            </div>
+                            <div class="col-lg-6" t-if="media">
+                                <t t-call="ecourses_projektai.landing_media_item">
+                                    <t t-set="item" t-value="media[0]"/>
+                                </t>
+                            </div>
+                        </div>
+                    </div>
+                </section>
+
+                <section class="py-5 bg-light" t-if="benefits">
+                    <div class="container">
+                        <h2 class="h3 mb-4 text-center">Ką gausite</h2>
+                        <div class="row g-3 justify-content-center">
+                            <div class="col-md-6 col-lg-4" t-foreach="benefits" t-as="benefit">
+                                <div class="d-flex gap-2 h-100 p-3 bg-white rounded shadow-sm">
+                                    <i class="fa fa-check-circle text-success fs-4 flex-shrink-0"/>
+                                    <span t-out="benefit"/>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </section>
+
+                <section class="py-5" t-if="len(media) &gt; 1">
+                    <div class="container">
+                        <div class="row g-4">
+                            <div class="col-md-6" t-foreach="media[1:]" t-as="item">
+                                <t t-call="ecourses_projektai.landing_media_item"/>
+                            </div>
+                        </div>
+                    </div>
+                </section>
+
+                <section class="py-5 bg-light" t-if="project.landing_faq_ids">
+                    <div class="container" style="max-width: 820px">
+                        <h2 class="h3 mb-4 text-center">Dažniausi klausimai</h2>
+                        <details t-foreach="project.landing_faq_ids" t-as="faq" class="ecp-faq bg-white rounded shadow-sm mb-2 p-3">
+                            <summary class="fw-semibold" t-out="faq.name"/>
+                            <p class="mt-2 mb-0" t-out="faq.answer" style="white-space: pre-line"/>
+                        </details>
+                    </div>
+                </section>
+
+                <section class="py-5 text-center">
+                    <div class="container">
+                        <h2 class="h3 mb-3" t-out="project.landing_headline or project.name"/>
+                        <t t-call="ecourses_projektai.landing_buttons"/>
+                    </div>
+                </section>
+                <style>
+                    .ecp-landing .ecp-faq summary { cursor: pointer; }
+                    .ecp-landing .ecp-media img { width: 100%; border-radius: 12px; box-shadow: 0 8px 28px rgba(0,0,0,.12); }
+                    .ecp-landing .ecp-media .ratio { border-radius: 12px; overflow: hidden; box-shadow: 0 8px 28px rgba(0,0,0,.12); }
+                </style>
+            </div>
+        </t>
+    </template>
+
+    <template id="landing_buttons" name="Projekto aprašymo mygtukai">
+        <div t-attf-class="d-flex flex-wrap gap-2 align-items-center ecp-buttons #{'justify-content-center' if not project.landing_media_ids else ''}">
+            <a t-if="demo_url" t-att-href="demo_url" class="btn btn-lg btn-primary ecp-try">
+                <i class="fa fa-play me-1"/>Išbandyti nemokamai
+            </a>
+            <a t-if="project.product_id" t-att-href="buy_url"
+               t-attf-class="btn btn-lg #{'btn-outline-primary' if demo_url else 'btn-primary'} ecp-buy">
+                <t t-out="project.landing_cta_text or 'Pirkti pilną versiją'"/><t t-if="price_text"> – <t t-out="price_text"/></t>
+            </a>
+        </div>
+        <p class="small text-muted mt-2 mb-0" t-if="demo_url">Demo be registracijos. Nusipirkus pilna versija atsirakina tame pačiame puslapyje.</p>
+        <p class="small text-muted mt-2 mb-0" t-if="is_public_user">
+            Jau įsigijote? <a t-att-href="login_url">Prisijunkite</a>.
+        </p>
+    </template>
+
+    <template id="landing_media_item" name="Projekto nuotrauka / vaizdo įrašas">
+        <figure class="ecp-media mb-0">
+            <div t-if="item.embed_url" class="ratio ratio-16x9">
+                <iframe t-att-src="item.embed_url" t-att-title="item.name or project.name" allowfullscreen="allowfullscreen"
+                        allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
+                        loading="lazy" style="border:0"/>
+            </div>
+            <img t-elif="item.image" t-att-src="'/web/image/ecourses.project.media/%s/image' % item.id"
+                 t-att-alt="item.name or project.name" loading="lazy"/>
+            <figcaption t-if="item.name" class="small text-muted mt-2 text-center" t-out="item.name"/>
+        </figure>
+    </template>
+
+    <!-- Demo lankytojui užrakintas failas (rodomas iframe viduje) -->
+    <template id="demo_locked" name="Užrakinta demo versijoje">
+        &lt;!DOCTYPE html&gt;
+        <html lang="lt">
+            <head>
+                <meta charset="utf-8"/>
+                <meta name="viewport" content="width=device-width, initial-scale=1"/>
+                <title t-out="project.name"/>
+                <style>
+                    html, body { margin: 0; min-height: 100%; }
+                    body { font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; color: #1f2933;
+                           background: #f5f7fa; display: flex; align-items: center; justify-content: center; min-height: 100vh; }
+                    .card { background: #fff; border-radius: 12px; box-shadow: 0 2px 14px rgba(0,0,0,.08);
+                            padding: 32px 28px; max-width: 480px; margin: 16px; text-align: center; }
+                    .lock { font-size: 44px; }
+                    h1 { font-size: 1.4rem; margin: 8px 0 12px; }
+                    p { color: #52606d; }
+                    .btn { display: inline-block; background: #2b6cb0; color: #fff; text-decoration: none;
+                           padding: 12px 26px; border-radius: 8px; font-weight: 600; margin-top: 8px; }
+                    .back { display: block; margin-top: 16px; color: #2b6cb0; }
+                </style>
+            </head>
+            <body>
+                <div class="card">
+                    <div class="lock">🔒</div>
+                    <h1>Šis skyrius – pilnoje versijoje</h1>
+                    <p>Demo versijoje atviri tik keli skyriai. Atrakinkite visą „<t t-out="project.name"/>“.</p>
+                    <a t-att-href="buy_url" target="_top" class="btn">
+                        <t t-out="project.landing_cta_text or 'Pirkti pilną versiją'"/><t t-if="price_text"> – <t t-out="price_text"/></t>
+                    </a>
+                    <a href="javascript:history.back()" class="back">← Grįžti</a>
                 </div>
             </body>
         </html>

@@ -111,6 +111,11 @@ class EcoursesProject(models.Model):
             return False
         if not self.is_paid:
             return True
+        return self._is_owned_by(user)
+
+    def _is_owned_by(self, user):
+        """Ar naudotojas įsigijo mokamą projektą (arba jam suteikta prieiga be pirkimo)."""
+        self.ensure_one()
         if user._is_public():
             return False
         project = self.sudo()

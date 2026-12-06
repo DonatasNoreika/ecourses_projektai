@@ -9,9 +9,11 @@ Projektas – tai interaktyvus HTML turinys (pvz. KET 3D kursas, Muzikos teorijo
 * Blokas „Projektas“ svetainės redaktoriuje – įdedamas į bet kurį puslapį
 * Mokami projektai: susiejami su produktu, apmokama per Odoo krepšelį ir mokėjimo tiekėją (Stripe, Paysera ar kt.)
 * Prisijungusių naudotojų progreso saugojimas (API /p/<adresas>/api/state)
+* Nemokama demo versija (atviri skyriai ar failai), aprašymo (pardavimo) puslapis su DUK ir gražiu adresu
+* Bendras kursų puslapis /kursai (video kursai ir interaktyvūs) ir „Mano kursai“ (/my/kursai)
 * Perkėlimas iš senojo modulio „mokausi“
 """,
-    'version': '18.0.1.0.1',
+    'version': '18.0.1.1.0',
     'category': 'Website',
     'author': 'ecourses.lt',
     'license': 'LGPL-3',
@@ -20,6 +22,7 @@ Projektas – tai interaktyvus HTML turinys (pvz. KET 3D kursas, Muzikos teorijo
         'security/ir.model.access.csv',
         'views/ecourses_project_views.xml',
         'views/templates.xml',
+        'views/catalog_templates.xml',
         'views/snippets.xml',
         'data/actions.xml',
         'views/menus.xml',

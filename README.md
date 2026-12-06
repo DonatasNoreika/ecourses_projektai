@@ -32,6 +32,53 @@ o blokas „Projektas“ jiems pasislepia. Paskelbti (ar vėl paslėpti) galima 
 
 Iš „mokausi“ perkeltas projektas paskelbiamas iškart, nes senas `/mokausi` buvo viešas.
 
+
+## Aprašymo (pardavimo) puslapis
+Projekto kortelė → skirtukas **„Aprašymo puslapis“**:
+- „Rodyti aprašymo puslapį“ – neįsigijusiems vietoj paprastos pirkimo kortelės rodomas pilnas puslapis:
+  viršuje antraštė, trumpas pažadas, „Išbandyti nemokamai“ ir „Pirkti – kaina“, žemiau privalumai,
+  nuotraukos / vaizdo įrašai (YouTube, Vimeo), DUK ir dar kartą „Pirkti“.
+- **Gražus adresas**, pvz. `/ket-3d` – projektas veikia ir juo; lankytojas iš `/p/ket-3d` nukreipiamas ten.
+  Jei svetainėje sukursite savo puslapį tuo pačiu adresu, bus rodomas jūsų puslapis.
+- Įsigijusiems ir administratoriams tuo pačiu adresu iškart atsidaro pati programa.
+
+## Demo versija (visiems projektams)
+Projekto kortelė → skirtukas **„Demo versija“** (tik mokamiems): „Nemokama demo versija“ ✓.
+Demo veikia be registracijos adresu `/p/<adresas>/demo`, viršuje juosta „Atrakinti pilną versiją – kaina“.
+Kas užrakinama, nurodoma vienu iš dviejų būdų:
+1. **Kelių failų projektai** (pvz. Muzikos teorija) – „Demo: atviri failai“, po vieną eilutėje, galima su `*`:
+   ```
+   index.html
+   skyriai/01-*.html
+   ```
+   Kiti HTML failai demo lankytojui rodo užrakto puslapį su mygtuku „Pirkti“. Programos keisti nereikia.
+2. **Vieno failo programos** (KET 3D, žaidimai) – „Demo: atviri skyriai“, pvz. `1, 3`. Demo režimu į
+   programą įkeliamas `window.ecourses`:
+   - `ecourses.isOpen(n)` – ar skyrius n atviras;
+   - `ecourses.lock(mygtukas, n, 'tekstas')` – uždeda spynelę, paspaudus rodo pasiūlymą pirkti;
+   - `ecourses.showUpgrade('tekstas')` – parodo pasiūlymą (pvz. demo skyriaus pabaigoje).
+   Pilnoje versijoje `window.ecourses` nėra, todėl programa veikia kaip įprasta. KET 3D tam turi
+   nedidelį bloką failo pabaigoje.
+
+Pastaba: vieno failo programoje visas turinys yra tame pačiame faile, todėl išmanantis žmogus
+naršyklės įrankiais galėtų apeiti spynelę. Griežtai apsaugai turinį reikėtų skaidyti į atskirus failus
+(būdas nr. 1).
+
+## Pirkimas vienu mygtuku ir grįžimas
+„Pirkti“ įdeda produktą į krepšelį ir iškart veda į apmokėjimą (krepšelis praleidžiamas). Su moduliu
+`ecourses_checkout` neprisijungęs lankytojas užpildo vieną trumpą registracijos formą.
+Po sėkmingo apmokėjimo pirkėjas grąžinamas į tą patį projekto puslapį (`/ket-3d?nupirkta=1`),
+kuriame pilna versija jau atrakinta.
+
+## Kursų puslapis ir „Mano kursai“
+- `/kursai` – visi paskelbti kursai vienodomis kortelėmis: eLearning video kursai (žymė „Video kursas“)
+  ir projektai (žymė „Interaktyvus kursas“), su kaina, „Išbandyti“ ir „Pirkti“. Filtrai: Visi / Video / Interaktyvūs.
+  Projektą iš sąrašo paslėpsite: kortelė → „Aprašymo puslapis“ → „Rodyti kursų puslapyje“.
+  Kortelės paveikslėlis – laukas „Kortelės paveikslėlis“ (arba pirma aprašymo nuotrauka).
+- `/my/kursai` – pirkėjo „Mano kursai“: video kursai, į kuriuos jis įrašytas, ir įsigyti projektai.
+  Nuoroda atsiranda ir „Mano paskyra“ puslapyje.
+- Į svetainės meniu pridėkite `/kursai` (Svetainė → Redaguoti meniu).
+
 ## Versijos
 Kiekvienas įkėlimas – nauja versija, ji iškart rodoma svetainėje. Senos lieka:
 projekto kortelėje skirtukas „Versijos“ → „Peržiūrėti“ (atidaro tą versiją tik administratoriui) arba

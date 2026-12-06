@@ -3,6 +3,7 @@ import io
 import json
 import zipfile
 
+import odoo
 from odoo.exceptions import ValidationError
 from odoo.tests import HttpCase, new_test_user, tagged
 
@@ -150,8 +151,9 @@ class TestEcoursesProjects(HttpCase):
         res = self.url_open('/p/ket-3d')
         self.assertNotIn('Prisijungti ir pirkti', res.text)
         self.assertIn('Pirkti', res.text)
-        res = self.url_open('/p/ket-3d/buy')
-        self.assertTrue(res.url.endswith('/shop/cart'), res.url)
+        res = self.url_open('/p/ket-3d/buy', allow_redirects=False)
+        self.assertTrue(res.headers['Location'].endswith('/shop/checkout?try_skip_step=true'), res.headers)
+        res = self.url_open('/shop/cart')
         self.assertIn('KET 3D kursas', res.text)
 
     def test_paid_portal_buy_and_access(self):
@@ -159,8 +161,8 @@ class TestEcoursesProjects(HttpCase):
         res = self.url_open('/p/ket-3d')
         self.assertIn('Pirkti', res.text)
         self.assertNotIn('/p/ket-3d/app/', res.text)
-        res = self.url_open('/p/ket-3d/buy')
-        self.assertTrue(res.url.endswith('/shop/cart'), res.url)
+        res = self.url_open('/p/ket-3d/buy', allow_redirects=False)
+        self.assertTrue(res.headers['Location'].endswith('/shop/checkout?try_skip_step=true'), res.headers)
         order = self.env['sale.order'].search([('partner_id', '=', self.portal.partner_id.id)], limit=1)
         self.assertEqual(order.order_line.product_id, self.product)
         self.assertEqual(order.order_line.product_uom_qty, 1)
@@ -216,3 +218,134 @@ class TestEcoursesSnippet(HttpCase):
 
     def test_inner_snippet_listed(self):
         self.start_tour(self.env['website'].get_client_action_url('/'), 'ecourses_project_inner_snippet_tour', login='admin')
+
+
+@tagged('post_install', '-at_install')
+class TestEcoursesDemoLanding(HttpCase):
+    """Demo režimas, aprašymo puslapis, gražus adresas, grįžimas po apmokėjimo, kursų puslapiai."""
+
+    @classmethod
+    def setUpClass(cls):
+        super().setUpClass()
+        cls.env['website'].get_current_website().account_on_checkout = 'mandatory'
+        cls.product = cls.env['product.product'].create({
+            'name': 'KET 3D kursas', 'type': 'service', 'list_price': 15.0, 'sale_ok': True, 'is_published': True,
+        })
+        cls.ket = cls.env['ecourses.project'].create({
+            'name': 'KET 3D', 'slug': 'ket-3d', 'is_published': True, 'is_paid': True,
+            'product_id': cls.product.id, 'demo_enabled': True, 'demo_sections': '1, 3',
+            'landing_enabled': True, 'landing_url': '/ket-3d',
+            'landing_headline': 'KET teorija 3D', 'landing_promise': 'Suprask, o ne iškalk.',
+            'landing_benefits': '9 skyriai\n- 178 situacijos',
+            'landing_media_ids': [(0, 0, {'video_url': 'https://youtu.be/abc123', 'name': 'Kaip veikia'})],
+            'landing_faq_ids': [(0, 0, {'name': 'Ar reikia registruotis?', 'answer': 'Demo – ne.'})],
+        })
+        cls.env['ecourses.project.version'].create({
+            'project_id': cls.ket.id, 'upload_filename': 'ket.html',
+            'upload_file': base64.b64encode(HTML % b'KET APP'),
+        })
+        cls.music_product = cls.env['product.product'].create({
+            'name': 'Muzikos teorija', 'type': 'service', 'list_price': 9.0, 'sale_ok': True, 'is_published': True,
+        })
+        cls.music = cls.env['ecourses.project'].create({
+            'name': 'Muzikos teorija', 'slug': 'muzika', 'is_published': True, 'is_paid': True,
+            'product_id': cls.music_product.id, 'demo_enabled': True,
+            'demo_open_paths': 'index.html\nskyriai/01-*.html',
+        })
+        cls.env['ecourses.project.version'].create({
+            'project_id': cls.music.id, 'upload_filename': 'm.zip',
+            'upload_file': make_zip({
+                'index.html': HTML % b'Muzika',
+                'assets/a.css': b'body{}',
+                'skyriai/01-garsai.html': HTML % b'Garsai',
+                'skyriai/05-minorine.html': HTML % b'Minorine',
+            }),
+        })
+        cls.portal = new_test_user(cls.env, login='pirkejas', password='pirkejas123', groups='base.group_portal')
+
+    def test_landing_url_validation(self):
+        for bad in ('/shop', 'ket 3d', '/a/b', '/KET'):
+            with self.assertRaises(ValidationError):
+                self.ket.copy({'slug': 'kopija', 'landing_url': bad})
+        self.assertEqual(self.ket.website_url, '/ket-3d')
+
+    def test_landing_page_public(self):
+        res = self.url_open('/ket-3d')
+        self.assertEqual(res.status_code, 200)
+        for text in ('KET teorija 3D', 'Suprask, o ne iškalk.', 'Išbandyti nemokamai', '/p/ket-3d/demo',
+                     '/p/ket-3d/buy', '178 situacijos', 'Ar reikia registruotis?', 'youtube-nocookie.com/embed/abc123'):
+            self.assertIn(text, res.text)
+        self.assertNotIn('/p/ket-3d/app/', res.text)
+        # Senas adresas veda į gražų
+        res = self.url_open('/p/ket-3d', allow_redirects=False)
+        self.assertTrue(res.headers['Location'].endswith('/ket-3d'))
+        # Neegzistuojantis adresas lieka 404
+        self.assertEqual(self.url_open('/ket-3d-nera').status_code, 404)
+
+    def test_demo_single_file_app(self):
+        res = self.url_open('/p/ket-3d/demo')
+        self.assertEqual(res.status_code, 200)
+        self.assertIn('class="ecp-demobar"', res.text)
+        self.assertIn('/p/ket-3d/app/index.html?demo=1', res.text)
+        res = self.url_open('/p/ket-3d/app/index.html')
+        self.assertIn(b'KET APP', res.content)
+        self.assertIn(b'window.ecourses=', res.content)
+        self.assertIn(b'"sections": [1, 3]', res.content)
+        self.assertIn(b'ecourses_sdk.js', res.content)
+        self.assertTrue(res.headers['ETag'].endswith('-demo"'))
+        self.assertEqual(self.url_open('/ecourses_projektai/static/src/sdk/ecourses_sdk.js').status_code, 200)
+
+    def test_demo_multi_file_paths(self):
+        self.assertIn(b'Garsai', self.url_open('/p/muzika/app/skyriai/01-garsai.html').content)
+        res = self.url_open('/p/muzika/app/skyriai/05-minorine.html')
+        self.assertNotIn('Minorine', res.text)
+        self.assertIn('pilnoje versijoje', res.text)
+        self.assertIn('/p/muzika/buy', res.text)
+        self.assertEqual(self.url_open('/p/muzika/app/assets/a.css').status_code, 200)
+
+    def test_demo_disabled_hides_app(self):
+        self.music.demo_enabled = False
+        self.assertEqual(self.url_open('/p/muzika/demo').status_code, 404)
+        res = self.url_open('/p/muzika/app/index.html')
+        self.assertTrue(res.url.endswith('/p/muzika/embed'))
+
+    def test_owner_sees_full_app_and_returns_after_payment(self):
+        self.authenticate('pirkejas', 'pirkejas123')
+        self.url_open('/p/ket-3d/buy', allow_redirects=False)
+        order = self.env['sale.order'].search([('partner_id', '=', self.portal.partner_id.id)], limit=1)
+        self.assertEqual(order.order_line.product_id, self.product)
+        order.action_confirm()
+        # Kaip po Stripe: Odoo nukreipia į /shop/confirmation su paskutinio užsakymo ID sesijoje
+        self.session['sale_last_order_id'] = order.id
+        odoo.http.root.session_store.save(self.session)
+        res = self.url_open('/shop/confirmation', allow_redirects=False)
+        self.assertTrue(res.headers['Location'].endswith('/ket-3d?nupirkta=1'), res.headers)
+        res = self.url_open('/ket-3d?nupirkta=1')
+        self.assertIn('Pilna versija atrakinta', res.text)
+        self.assertIn('/p/ket-3d/app/index.html', res.text)
+        self.assertNotIn('class="ecp-demobar"', res.text)
+        res = self.url_open('/p/ket-3d/app/index.html')
+        self.assertNotIn(b'window.ecourses=', res.content)
+        res = self.url_open('/p/ket-3d/demo', allow_redirects=False)
+        self.assertTrue(res.headers['Location'].endswith('/ket-3d'))
+        # Mano kursai
+        res = self.url_open('/my/kursai')
+        self.assertIn('KET teorija 3D', res.text)
+        self.assertIn('Atidaryti', res.text)
+        self.assertNotIn('Muzikos teorija', res.text)
+
+    def test_catalog(self):
+        channel = self.env['slide.channel'].create({'name': 'Python video', 'is_published': True}) \
+            if 'slide.channel' in self.env else None
+        res = self.url_open('/kursai')
+        self.assertEqual(res.status_code, 200)
+        self.assertIn('Interaktyvus kursas', res.text)
+        self.assertIn('KET teorija 3D', res.text)
+        self.assertIn('/p/ket-3d/demo', res.text)
+        if channel:
+            self.assertIn('Video kursas', res.text)
+            self.assertIn('Python video', res.text)
+            res = self.url_open('/kursai?tipas=interaktyvus')
+            self.assertNotIn('Python video', res.text)
+        res = self.url_open('/kursai?tipas=video')
+        self.assertNotIn('KET teorija 3D', res.text)

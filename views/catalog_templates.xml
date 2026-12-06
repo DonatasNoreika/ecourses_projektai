@@ -1,0 +1,93 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <template id="course_card" name="Kurso kortelė">
+        <div class="col-sm-6 col-lg-4">
+            <div t-attf-class="card h-100 shadow-sm ecp-card ecp-card-#{card['type']}">
+                <a t-att-href="card['url']" class="ecp-card-img">
+                    <img t-if="card['image']" t-att-src="card['image']" t-att-alt="card['name']" class="card-img-top" loading="lazy"/>
+                    <div t-else="" class="card-img-top ecp-card-noimg d-flex align-items-center justify-content-center">
+                        <i t-attf-class="fa #{'fa-play-circle' if card['type'] == 'video' else 'fa-cube'} fa-3x"/>
+                    </div>
+                    <span t-attf-class="badge ecp-badge #{'text-bg-primary' if card['type'] == 'video' else 'text-bg-success'}">
+                        <i t-attf-class="fa #{'fa-video-camera' if card['type'] == 'video' else 'fa-hand-pointer-o'} me-1"/><t t-out="card['type_label']"/>
+                    </span>
+                </a>
+                <div class="card-body d-flex flex-column">
+                    <h3 class="h5 card-title"><a t-att-href="card['url']" class="text-reset text-decoration-none" t-out="card['name']"/></h3>
+                    <div class="card-text text-muted small ecp-card-text" t-if="card['text']" t-out="card['text']"/>
+                    <div class="mt-auto pt-3">
+                        <div class="fw-semibold mb-2" t-if="card['price']" t-out="card['price']"/>
+                        <div t-if="card['owned']" class="small text-success mb-2"><i class="fa fa-check me-1"/>Įsigyta</div>
+                        <div class="d-flex flex-wrap gap-2">
+                            <a t-foreach="card['buttons']" t-as="btn" t-att-href="btn[1]" t-attf-class="btn btn-#{btn[2]}" t-out="btn[0]"/>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </template>
+
+    <template id="course_cards_style" name="Kursų kortelių stilius">
+        <style>
+            .ecp-card { border-radius: 14px; overflow: hidden; }
+            .ecp-card-img { position: relative; display: block; }
+            .ecp-card-img img, .ecp-card-noimg { aspect-ratio: 16 / 9; object-fit: cover; width: 100%; }
+            .ecp-card-noimg { background: #eef2f6; color: #9aa5b1; }
+            .ecp-badge { position: absolute; top: 12px; left: 12px; font-size: .8rem; padding: .45em .7em; }
+            .ecp-card-text { display: -webkit-box; -webkit-line-clamp: 4; -webkit-box-orient: vertical; overflow: hidden; }
+            .ecp-card-text p { margin-bottom: .25rem; }
+        </style>
+    </template>
+
+    <template id="catalog_page" name="Kursai">
+        <t t-call="website.layout">
+            <t t-set="additional_title">Kursai</t>
+            <div id="wrap" class="ecp-catalog">
+                <div class="oe_structure" id="oe_structure_ecp_catalog_top"/>
+                <section class="container py-5">
+                    <div class="d-flex flex-wrap align-items-end justify-content-between gap-3 mb-4">
+                        <h1 class="mb-0">Kursai</h1>
+                        <div class="btn-group" role="group">
+                            <a href="/kursai" t-attf-class="btn btn-#{'primary' if not tipas else 'outline-primary'}">Visi</a>
+                            <a href="/kursai?tipas=video" t-attf-class="btn btn-#{'primary' if tipas == 'video' else 'outline-primary'}">Video kursai</a>
+                            <a href="/kursai?tipas=interaktyvus" t-attf-class="btn btn-#{'primary' if tipas == 'interaktyvus' else 'outline-primary'}">Interaktyvūs kursai</a>
+                        </div>
+                    </div>
+                    <div class="row g-4">
+                        <t t-foreach="cards" t-as="card"><t t-call="ecourses_projektai.course_card"/></t>
+                    </div>
+                    <p t-if="not cards" class="text-muted">Kursų dar nėra.</p>
+                </section>
+                <div class="oe_structure" id="oe_structure_ecp_catalog_bottom"/>
+                <t t-call="ecourses_projektai.course_cards_style"/>
+            </div>
+        </t>
+    </template>
+
+    <template id="my_courses_page" name="Mano kursai">
+        <t t-call="portal.portal_layout">
+            <t t-set="breadcrumbs_searchbar" t-value="False"/>
+            <h2 class="mt-3 mb-3">Mano kursai</h2>
+            <div class="row g-4 mb-5">
+                <t t-foreach="cards" t-as="card"><t t-call="ecourses_projektai.course_card"/></t>
+            </div>
+            <div t-if="not cards" class="alert alert-info">
+                Kol kas neturite įsigytų kursų. <a href="/kursai">Peržiūrėkite kursus</a>.
+            </div>
+            <t t-call="ecourses_projektai.course_cards_style"/>
+        </t>
+    </template>
+
+    <!-- „Mano paskyra“ – nuoroda į „Mano kursai“ -->
+    <template id="portal_my_home_courses" inherit_id="portal.portal_my_home" name="Mano kursai paskyroje">
+        <xpath expr="//div[@id='portal_common_category']" position="inside">
+            <t t-call="portal.portal_docs_entry">
+                <t t-set="icon" t-value="'/ecourses_projektai/static/description/icon.png'"/>
+                <t t-set="title">Mano kursai</t>
+                <t t-set="text">Visi įsigyti video ir interaktyvūs kursai</t>
+                <t t-set="url" t-value="'/my/kursai'"/>
+                <t t-set="config_card" t-value="True"/>
+            </t>
+        </xpath>
+    </template>
+</odoo>
