@@ -292,7 +292,7 @@ class TestEcoursesDemoLanding(HttpCase):
         self.assertIn(b'window.ecourses=', res.content)
         self.assertIn(b'"sections": [1, 3]', res.content)
         self.assertIn(b'ecourses_sdk.js', res.content)
-        self.assertTrue(res.headers['ETag'].endswith('-demo"'))
+        self.assertTrue(res.headers['ETag'].endswith('-demo2"'))
         self.assertEqual(self.url_open('/ecourses_projektai/static/src/sdk/ecourses_sdk.js').status_code, 200)
 
     def test_demo_app_support_detected(self):

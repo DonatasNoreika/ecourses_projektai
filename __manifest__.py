@@ -13,7 +13,7 @@ Projektas – tai interaktyvus HTML turinys (pvz. KET 3D kursas, Muzikos teorijo
 * Bendras kursų puslapis /kursai (video kursai ir interaktyvūs) ir „Mano kursai“ (/my/kursai)
 * Perkėlimas iš senojo modulio „mokausi“
 """,
-    'version': '18.0.1.1.0',
+    'version': '18.0.1.1.1',
     'category': 'Website',
     'author': 'ecourses.lt',
     'license': 'LGPL-3',

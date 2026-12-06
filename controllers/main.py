@@ -12,7 +12,7 @@ from odoo.addons.website_sale.controllers.main import WebsiteSale
 _logger = logging.getLogger(__name__)
 
 MAX_STATE_BYTES = 256 * 1024
-SDK_URL = '/ecourses_projektai/static/src/sdk/ecourses_sdk.js'
+SDK_URL = '/ecourses_projektai/static/src/sdk/ecourses_sdk.js?v=2'
 HEAD_RE = re.compile(rb'<head(\s[^>]*)?>', re.IGNORECASE)
 
 
@@ -170,7 +170,7 @@ class EcoursesProjects(http.Controller):
         is_html = file.mimetype == 'text/html'
         if demo_config and is_html:
             # Demo režimu HTML gauna window.ecourses – kitokia versija nei pilna, kitas ETag.
-            headers[2] = ('ETag', '"%s-demo"' % file.checksum)
+            headers[2] = ('ETag', '"%s-demo2"' % file.checksum)
             return request.make_response(self._inject_sdk(file._raw(), demo_config), headers=headers)
         if file.checksum and request.httprequest.if_none_match.contains(file.checksum):
             return request.make_response('', headers=headers, status=304)
